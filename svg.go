@@ -54,8 +54,15 @@ func svgIndex(l *lua.State) int {
 				lua.Errorf(l, "cannot create file: %s", err.Error())
 				return 0
 			}
-			defer f.Close()
-			s.WriteTo(f)
+			if _, err := s.WriteTo(f); err != nil {
+				f.Close()
+				lua.Errorf(l, "cannot write %s: %s", filename, err.Error())
+				return 0
+			}
+			if err := f.Close(); err != nil {
+				lua.Errorf(l, "cannot write %s: %s", filename, err.Error())
+				return 0
+			}
 			return 0
 		})
 		return 1
